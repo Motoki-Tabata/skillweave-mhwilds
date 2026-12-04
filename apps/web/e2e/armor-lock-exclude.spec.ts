@@ -32,7 +32,11 @@ async function lockPart(page: Page, partLabel: string, optionName: string): Prom
 async function addExclusion(page: Page, name: string): Promise<void> {
   const input = page.getByRole('combobox', { name: '防具・装飾品を探す' })
   await input.fill(name)
-  await page.getByRole('option', { name }).first().click()
+  // 候補の名前には部位などの補足が続くので、名前の文字列が完全に一致する候補を選ぶ
+  await page
+    .getByRole('option')
+    .filter({ has: page.getByText(name, { exact: true }) })
+    .click()
   await expect(page.getByRole('button', { name: `${name}を除外から外す` })).toBeVisible()
 }
 
@@ -84,20 +88,48 @@ test.describe('020 armor-lock-exclude', () => {
   })
 
   test('AC-11(c): 除外した防具・装飾品が、結果のどの構成にも出ない', async ({ page }) => {
-    await prepare(page)
+    // 装飾品からしか得られない武器スキル S と、防具スキルの体術 Lv3 を必須にする（護石なし）。
+    // S の供給源は S の装飾品だけなので、どの構成にも S の装飾品が付く。
+    // 体術は防具と防具スロットの体術珠からしか得られないので、どの構成にも防具が 1 部位以上ある。
+    // どちらもソルバーがどの解を選ぶかに依らず、除外前の結果に除外の対象が必ず出る。
+    const decorationOnly = master.decorationOnlySkill()
+    await openSearch(page)
+    await selectWeapon(page, decorationOnly.weaponName)
+    await addSkills(page, [master.nameOf(TAIJUTSU), master.nameOf(decorationOnly.skillId)])
+    await setSkillLevel(page, master.nameOf(TAIJUTSU), 3)
+    await setSkillLevel(page, master.nameOf(decorationOnly.skillId), 1)
+    await page.getByRole('checkbox', { name: '生産護石を候補に含める' }).uncheck()
     await searchBuilds(page)
+    // 上の前提（護石から S も体術も得られない）を、検索条件の要約で確かめる
+    await expect(page.getByText(/鑑定護石 0 件 ／ 生産護石を含めない/)).toBeVisible()
+
     // 除外しなければ出る防具・装飾品を、除外前の結果の先頭の構成から取る
     const first = buildCards(page).first()
-    const armorName = (await armorCell(first, '頭').innerText()).trim()
-    const decorationCell = first
-      .getByRole('table', { name: '装飾品', exact: true })
-      .getByRole('row')
-      .nth(1)
-      .getByRole('cell')
-      .nth(2)
-    const decorationName = (await decorationCell.innerText()).trim()
-    expect(armorName).not.toBe('防具なし')
-    expect(decorationName).not.toBe('')
+    await expect(first.getByRole('table', { name: '防具', exact: true })).toBeVisible()
+    const armorName = (
+      await first
+        .getByRole('table', { name: '防具', exact: true })
+        .locator('tbody tr td:nth-child(2)')
+        .allInnerTexts()
+    )
+      .map((name) => name.trim())
+      .find((name) => name !== '防具なし')
+    if (armorName === undefined) {
+      throw new Error('体術 Lv3 を満たすはずの先頭の構成に、防具が 1 部位も無い')
+    }
+    const decorationName = (
+      await first
+        .getByRole('table', { name: '装飾品', exact: true })
+        .locator('tbody tr td:nth-child(3)')
+        .allInnerTexts()
+    )
+      .map((name) => name.trim())
+      .find((name) => decorationOnly.decorationNames.includes(name))
+    if (decorationName === undefined) {
+      throw new Error(
+        `先頭の構成に ${master.nameOf(decorationOnly.skillId)} の装飾品（${decorationOnly.decorationNames.join('・')}）が無い`,
+      )
+    }
 
     await addExclusion(page, armorName)
     await addExclusion(page, decorationName)
