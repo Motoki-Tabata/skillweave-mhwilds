@@ -49,7 +49,7 @@ pnpm workspace はリポジトリ直下。共有する開発ツールの版は `
 
 | 項目 | 版 | 備考 |
 |---|---|---|
-| Node.js | 24（`.nvmrc`）。`engines` は `^24.12.0` | |
+| Node.js | 24（`.nvmrc`）。`engines` は `^24.15.0` | jsdom 31 の `engines` に合わせた（下記「2026Q4 の棚卸し」3） |
 | pnpm | 12.24.0（`packageManager`） | 2026Q4 の棚卸しで 11 から上げた（下記「2026Q4 の棚卸し」2） |
 | Vue | 3.5.43 | |
 | Vue Router | 5.3.1 | |
@@ -60,7 +60,7 @@ pnpm workspace はリポジトリ直下。共有する開発ツールの版は `
 | TypeScript | **6.0.3**（7 系は不採用。下記） | catalog |
 | vue-tsc | 3.3.11 | |
 | Vitest（＋ `@vitest/coverage-v8`） | 5.1.2（下記「判断 2」の理由は解消） | catalog |
-| jsdom | 30.1.3 | 31 系へ上げる（「2026Q4 の棚卸し」） |
+| jsdom | 31.0.1 | 2026Q4 の棚卸しで 30 から上げた（「2026Q4 の棚卸し」3） |
 | @vue/test-utils | 2.5.1 | |
 | oxlint / eslint-plugin-oxlint | 1.85.0 | catalog |
 | ESLint | 10.11.0 | catalog |
@@ -225,6 +225,7 @@ Dependabot の設定（`.github/dependabot.yml`）はこの節に従う。
 3. **jsdom 31**: 31.0.0 の GA は 2026-11-05。vitest の peer は `jsdom: *`。31 の `engines` が `node: ^24.15.0` を要求するので、
    ルートの `engines` を `^24.15.0` に上げる。破壊的変更は CSS エンジンの入れ替え・解析の非同期化・canvas のバックエンドの変更で、
    OCR の単体テストは `getContext` をモックしているので canvas の変更は当たらない。
+   **実施済み（2026-12-05）**: 31.0.1 で web の単体テスト 1505 件が通った（テストの変更なし）。
 4. **neon（Neon CLI）9**: 9.0.0 の GA は 2026-11-06（1か月は 2026-12-06）。破壊的変更は `neon env pull` が書く
    Functions の変数だけで、このリポジトリは Neon Functions を使わない。
 5. **HiGHS の再測定**: `highs` 1.16.0（#173）は上流の HiGHS 1.16 を取り込み、解の選び方が変わった（#174）。
