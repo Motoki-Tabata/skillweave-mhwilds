@@ -45,7 +45,7 @@
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",
-    "@redocly/cli": "2.82.0",
+    "@redocly/cli": "2.84.0",
     "@tailwindcss/vite": "4.3.5",
     "@tsconfig/node24": "24.0.6",
     "@types/node": "catalog:",
@@ -62,12 +62,12 @@
     "openapi-typescript": "7.13.0",
     "oxlint": "catalog:",
     "prettier": "catalog:",
-    "swagger-ui-dist": "5.35.1",
+    "swagger-ui-dist": "5.36.0",
     "tailwindcss": "4.3.5",
     "typescript": "catalog:",
-    "vite": "8.3.8",
+    "vite": "8.4.0",
     "vitest": "catalog:",
     "vue-tsc": "3.3.14",
-    "wrangler": "4.165.0"
+    "wrangler": "4.169.0"
   }
 }
