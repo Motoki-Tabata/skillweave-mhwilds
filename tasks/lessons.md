@@ -120,3 +120,13 @@
 - 種別: 規律昇華
 - 何が起きたか: solver-agent の報告。`support/bruteForce.ts` で全構成を配列に持ち続け `Math.max(...全件)` で最大を取ると、候補が多いときに「Maximum call stack size exceeded」になった。防具と護石の組ごとに要約してから比べて直した。また、総当たりとの比較で、組の数が `maxResults`（30）を超えると件数が一致しない。件数の比較は `min(組の数, maxResults)` にする。
 - 提案: `.claude/rules/solver.md` に、総当たりの比較テストは、全件を配列に持って `Math.max(...)` を取らず（組ごとに要約する）、件数は `min(組の数, maxResults)` で比べる、と足す（経路 (a)）。
+
+## 2026-12-05 目的が feasible の検索結果の先頭に頼る e2e が、highs の版上げで壊れた（Dependabot の取り込み・区間外）
+- 種別: 規律昇華
+- 何が起きたか: Dependabot の #172・#173 で `highs` が 1.15.4 → 1.16.0 に上がり、`apps/web/e2e/armor-lock-exclude.spec.ts` の AC-11(c) がタイムアウトした。テストは「除外前の先頭の構成に装飾品が付く」ことを前提にしていたが、1.16.0 では同じ条件の 10 構成すべてが防具だけで条件を満たした。どちらの版の解も、独立の検算で違反は無かった（ブランチ `chore/020-e2e-exclude-solver-agnostic` で是正）。
+- 提案: `.claude/rules/web-vue.md` の「ビルド設定とテストの落とし穴」節に、目的が feasible の検索結果の順序・装飾品の有無を e2e の前提にしない、前提は条件から一意に決まる性質に置く、と足す（経路 (a)）。直す前に `.claude/**` の同じ文面を grep する。
+
+## 2026-12-05 Dependabot で @playwright/test が上がると、手元の e2e がブラウザ未導入で起動しない（Dependabot の取り込み・区間外）
+- 種別: 規律昇華
+- 何が起きたか: #173 の手元の再現で、`@playwright/test` 1.65.1 が使う `chromium_headless_shell-1255` が `~/.cache/ms-playwright/` に無く、e2e が起動しなかった。`playwright install chromium` で解消した。
+- 提案: `.claude/skills/tsod-workflow/references/deps-review.md` の「Dependabot の PR」節に、`@playwright/test` の版が変わる PR を手元で検証するときは `pnpm --filter @swv/web exec playwright install chromium` を先に実行する、と足す（経路 (a)）。
