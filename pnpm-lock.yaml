@@ -222,8 +222,8 @@ importers:
   apps/web:
     dependencies:
       '@lucide/vue':
-        specifier: 1.82.0
-        version: 1.82.0(vue@3.5.46(typescript@6.0.3))
+        specifier: 1.83.0
+        version: 1.83.0(vue@3.5.46(typescript@6.0.3))
       '@swv/data':
         specifier: workspace:*
         version: link:../../packages/data
@@ -1142,8 +1142,8 @@ packages:
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
 
-  '@lucide/vue@1.82.0':
-    resolution: {integrity: sha512-Wd9UJqVTF1Q0RxEseQfD/46dBXLAgbRXdx1LI0XZTcoIWSAkjQRz7OC7b+fhl8t+tMwlH9U24WYLG6hX/zKO3Q==}
+  '@lucide/vue@1.83.0':
+    resolution: {integrity: sha512-L8i4Dq7u/9+txYu9jvrxoOG+DXHoQn2wl+B1Uc1WYyNjPLCkJHl+bZ115b0cFoW9TzGLx6ok/zqtgLceCVJR7w==}
     peerDependencies:
       vue: '>=3.0.1'
 
@@ -4366,7 +4366,7 @@ snapshots:
 
   '@keyv/serialize@1.1.1': {}
 
-  '@lucide/vue@1.82.0(vue@3.5.46(typescript@6.0.3))':
+  '@lucide/vue@1.83.0(vue@3.5.46(typescript@6.0.3))':
     dependencies:
       vue: 3.5.46(typescript@6.0.3)
 
