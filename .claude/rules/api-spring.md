@@ -5,7 +5,7 @@ paths:
 
 # API / Spring Boot 4.1 — 既知の落とし穴
 
-Java パッケージは `io.github.motokitabata.skillweave`。依存・座標まわりの選定（Testcontainers の artifact 座標、`flyway-database-postgresql`、swagger-parser と `jaxb-api` の併用など）は `apps/api/build.gradle.kts` と `apps/api/gradle/libs.versions.toml` に反映済みで、理由は `design/tech-stack.md` の「API（apps/api）」節にある。
+Java パッケージは `io.github.motokitabata.skillweave`。依存・座標まわりの選定（Testcontainers の artifact 座標、`flyway-database-postgresql`、contractTest が契約を swagger-core 3 で読むことなど）は `apps/api/build.gradle.kts` と `apps/api/gradle/libs.versions.toml` に反映済みで、理由は `design/tech-stack.md` の「API（apps/api）」節にある。
 
 ## `TestRestTemplate` は `@SpringBootTest(webEnvironment=RANDOM_PORT)` だけでは自動配線されない
 Boot 3.x は暗黙で bean 登録されていたが、Boot 4 では

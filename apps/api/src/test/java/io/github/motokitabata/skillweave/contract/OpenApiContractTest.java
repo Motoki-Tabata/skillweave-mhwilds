@@ -4,11 +4,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.motokitabata.skillweave.TestcontainersConfiguration;
 import io.github.motokitabata.skillweave.support.FakeDiscordCredentials;
-import io.swagger.parser.OpenAPIParser;
+import io.swagger.v3.core.util.Json31;
+import io.swagger.v3.core.util.Yaml31;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
-import io.swagger.v3.parser.core.models.ParseOptions;
-import io.swagger.v3.parser.core.models.SwaggerParseResult;
+import io.swagger.v3.oas.models.PathItem;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -54,14 +56,13 @@ class OpenApiContractTest {
     private static OpenAPI contract;
 
     @BeforeAll
-    static void loadContract() {
+    static void loadContract() throws IOException {
         String contractsDir = System.getProperty("swv.contracts.dir");
         assertThat(contractsDir)
                 .as("swv.contracts.dir システムプロパティが未設定です（build.gradle.kts の contractTest タスク参照）")
                 .isNotBlank();
 
-        Path openApiPath = Path.of(contractsDir, "openapi.yaml");
-        contract = parse(openApiPath.toUri().toString());
+        contract = readContract(Path.of(contractsDir, "openapi.yaml"));
     }
 
     @Test
@@ -113,26 +114,31 @@ class OpenApiContractTest {
 
     private OpenAPI implementation() {
         String apiDocsJson = restTemplate.getForObject("/v3/api-docs", String.class);
-        return parse(apiDocsJson);
+        OpenAPI openApi = Json31.mapper().readValue(apiDocsJson, OpenAPI.class);
+        assertThat(openApi.getPaths()).as("/v3/api-docs に paths がありません").isNotNull();
+        return openApi;
     }
 
-    private static OpenAPI parse(String locationOrContent) {
-        ParseOptions options = new ParseOptions();
-        options.setResolve(true);
-        // setResolve(true) は外部ファイル参照（contracts/paths/**/*.yaml -> components/**/*.yaml）は
-        // 解決するが、同一ドキュメント内参照（#/components/schemas/... 形式。springdoc の
-        // /v3/api-docs はこの形式）は解決しない。プロパティ抽出のため両方を完全展開する。
-        options.setResolveFully(true);
+    /**
+     * 契約を読み込み、パス単位の {@code $ref}（{@code contracts/paths/**}{@code /*.yaml}）だけを解決する。
+     *
+     * <p>突合するのはパス・メソッド・operationId・レスポンスの status code・拡張だけで、
+     * status code はレスポンスの {@code $ref} の外（キー）にあるため、それより深い参照は解決しない。
+     * 読み込みには springdoc が持ち込む swagger-core 3（Jackson 3）を使う。swagger-parser 2.1.x は
+     * swagger-core 2.x（Jackson 2）を要求し、springdoc 3.2.1 以降と同じクラスパスに置けない
+     * （design/tech-stack.md「2026Q4 の棚卸し」）。契約の構文の検査は {@code pnpm contract:lint} が担う。
+     */
+    private static OpenAPI readContract(Path openApiPath) throws IOException {
+        OpenAPI openApi = Yaml31.mapper().readValue(Files.readString(openApiPath), OpenAPI.class);
+        assertThat(openApi.getPaths()).as("契約に paths がありません: %s", openApiPath).isNotNull();
 
-        SwaggerParseResult result = locationOrContent.trim().startsWith("{")
-                ? new OpenAPIParser().readContents(locationOrContent, null, options)
-                : new OpenAPIParser().readLocation(locationOrContent, null, options);
-
-        assertThat(result.getMessages())
-                .as("OpenAPI のパースでエラーが発生しました: %s", result.getMessages())
-                .isEmpty();
-        OpenAPI openApi = result.getOpenAPI();
-        assertThat(openApi).as("OpenAPI のパース結果が null です").isNotNull();
+        Path baseDir = openApiPath.getParent();
+        for (Map.Entry<String, PathItem> entry : openApi.getPaths().entrySet()) {
+            String ref = entry.getValue().get$ref();
+            if (ref != null) {
+                entry.setValue(Yaml31.mapper().readValue(Files.readString(baseDir.resolve(ref)), PathItem.class));
+            }
+        }
         return openApi;
     }
 
