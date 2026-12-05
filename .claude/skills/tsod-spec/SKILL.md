@@ -33,6 +33,7 @@ effort: high
 
 - `specs/feature-map.md` に対象機能がある。
 - 対象機能に関わる項目が `open-questions.md` に残っていない（残っていれば工程1へ戻る）。
+- 受入基準で過去の `decisions.md` の基準（性能の目標など）を引くときは、後の機能の `decisions.md` と `design/tech-stack.md` の最新の記録で改められていないかを grep で確かめる。改められていれば、新しい基準を引く。
 
 ### 生成する spec.md（`specs/NNN-<slug>/spec.md`）
 

@@ -46,6 +46,7 @@ node .claude/skills/tsod-verify/scripts/verify.mjs --sonar-area api|web|packages
 - `--only`・`--e2e`・`--e2e-api`・`--sonar` とは併用できない。`--base` は `--sonar-area` と一緒のときだけ有効。
 - 出力は「未解決: issue N 件 / 未レビュー hotspot M 件」の件数行だけで、Quality Gate は表示しない。全体の解析（`--sonar`）は、対象リポジトリ直下の `bash scripts/sonar-local.sh` が出す「Quality Gate:」の行も扱う。
 - 対象リポジトリ直下の `bash scripts/sonar-local.sh` の終了コードは、0＝未解決なし（PASS）、1＝未解決あり（FAIL）、2＝実行失敗（FAIL）。
+- SonarQube のイメージの版が上がると、手元の組込み DB が `DB_MIGRATION_NEEDED` で起動しないことがある（組込み DB は移行できない）。全体・領域とも、このときは `docker compose -f docker/compose.sonar.yaml down -v` で作り直す。手元の解析履歴が消えるので、実行の前にユーザーの承認を取る。ワーカーは自分で実行せず、メインに報告する。
 
 ## 結果の種別
 

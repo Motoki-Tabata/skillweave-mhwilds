@@ -65,6 +65,24 @@ Dependabot の gradle のまとめ PR は、パッチの更新でも推移的依
 進めないと、同時の更新が古いスナップショットで削除を上書きし、行を生き返らせる。
 `@Version` の getter は `Integer` にする（`int` にすると Spring Data の新規判定で NPE になる）。
 
+## 楽観ロックの競合のテストは、finder を差し替えて本物の失敗を起こす
+`doThrow` で `ObjectOptimisticLockingFailureException` を模擬しない。`@MockitoSpyBean` の Spring Data リポジトリは
+インターフェースのプロキシなので、`doAnswer` の中の `callRealMethod()` は `Cannot call abstract real method` で動かない。
+finder から detach 済みの実体を取り、jdbc で行の `version` を進め、finder を `doReturn(Optional.of(古い実体))` で差し替えると、
+`saveAndFlush` で本物の楽観ロックの失敗が起きる。
+
+## セッションの行には、認証の主体と詳細がそのまま入る
+Spring Session JDBC は、`SPRING_SECURITY_CONTEXT` を `spring_session_attributes` に直列化する。
+`oauth2Login` は `WebAuthenticationDetails`（接続元のアドレスを含む）を認証に付けるので、それもセッションの行に残る。
+「DB に何を書くか」を画面や文書に書くときは、`users` などのテーブルだけでなく、セッションの行も確かめる。
+
+## ログの形式を確かめるテストは、前のテストが残す System プロパティを消す
+`@SpringBootTest` の prod（構造化ログ）が先に走ると、`CONSOLE_LOG_STRUCTURED_FORMAT`・`FILE_LOG_STRUCTURED_FORMAT` の
+System プロパティが残り、同じ JVM の次の起動まで構造化ログになる。`logging.structured.format.console` を設定しないプロファイルは
+これを消さない。ログの形式を確かめるテストは、`@BeforeEach` で両方を `System.clearProperty` し、`SpringApplication.run` を明示して起動する
+（キャッシュしたコンテキストはログの仕組みを作り直さない）。テスト下ではメインクラスが `GradleWorkerMain` と推定されるので、
+起動メッセージは `Starting SkillweaveApplication` でなく `using Java` で照合する。
+
 ## 404・409 の例外は機能名を付けず共有する
 機能ごとに例外クラスと `ApiExceptionHandler` のハンドラを足さない。
 `common/exception` の `ResourceNotFoundException`・`ResourceConflictException` を使う。

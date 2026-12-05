@@ -19,6 +19,10 @@ paths:
 エラーにならず、代わりに pnpm が設定ファイル自体をプレースホルダーで
 上書きすることがある。`allowBuilds` を書いたら必ず `cat` で中身を確認する。
 
+形式が正しくても、ビルドスクリプトを持つ未登録の依存が入ると、`pnpm add` が `allowBuilds` に
+`set this to true or false` を書き足すことがある（wrangler の追加で `esbuild`・`workerd` が入った）。
+依存を足したら `git diff pnpm-workspace.yaml` で確かめ、書き足されていれば依存ごとに真偽を決める。
+
 ## 依存の追加・更新はリポジトリ直下で行い、メインだけが行う
 workspace は1つの `pnpm-lock.yaml` を共有する。ワーカーが各パッケージのディレクトリで
 個別に `pnpm add` すると、lockfile が競合し、書込ガードの許可外のファイルにも触れる。
