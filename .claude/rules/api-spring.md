@@ -34,6 +34,11 @@ import 元パッケージを都度確認する。
   `getNullValue` で拒否し `getAbsentValue` で null を返す deserializer にする。
 - plan で Jackson の挙動を決めるときは、区間 C で省略と null の両方を実測する。
 
+## 依存の更新で失敗したら、推移的依存のメジャーの変化を先に確かめる
+Dependabot の gradle のまとめ PR は、パッチの更新でも推移的依存のメジャーを引き上げることがある
+（springdoc 3.2.1 が swagger-core を 3.0.0 に上げた）。失敗したら、`./gradlew dependencyInsight --dependency <座標>` で
+解決された版と、どの依存が引き上げたかを先に確かめる。
+
 ## application*.yml のキーは spring-configuration-metadata.json で実在・非推奨を確認する
 `application.yml`・`application-*.yml` のキーを追加・変更するときは、該当 jar の
 `META-INF/spring-configuration-metadata.json`（`deprecation.level` を含む）で実在と非推奨を
@@ -59,6 +64,24 @@ import 元パッケージを都度確認する。
 一括 UPDATE は `@Version` を進めないので、`version = version + 1` を明示する。
 進めないと、同時の更新が古いスナップショットで削除を上書きし、行を生き返らせる。
 `@Version` の getter は `Integer` にする（`int` にすると Spring Data の新規判定で NPE になる）。
+
+## 楽観ロックの競合のテストは、finder を差し替えて本物の失敗を起こす
+`doThrow` で `ObjectOptimisticLockingFailureException` を模擬しない。`@MockitoSpyBean` の Spring Data リポジトリは
+インターフェースのプロキシなので、`doAnswer` の中の `callRealMethod()` は `Cannot call abstract real method` で動かない。
+finder から detach 済みの実体を取り、jdbc で行の `version` を進め、finder を `doReturn(Optional.of(古い実体))` で差し替えると、
+`saveAndFlush` で本物の楽観ロックの失敗が起きる。
+
+## セッションの行には、認証の主体と詳細がそのまま入る
+Spring Session JDBC は、`SPRING_SECURITY_CONTEXT` を `spring_session_attributes` に直列化する。
+`oauth2Login` は `WebAuthenticationDetails`（接続元のアドレスを含む）を認証に付けるので、それもセッションの行に残る。
+「DB に何を書くか」を画面や文書に書くときは、`users` などのテーブルだけでなく、セッションの行も確かめる。
+
+## ログの形式を確かめるテストは、前のテストが残す System プロパティを消す
+`@SpringBootTest` の prod（構造化ログ）が先に走ると、`CONSOLE_LOG_STRUCTURED_FORMAT`・`FILE_LOG_STRUCTURED_FORMAT` の
+System プロパティが残り、同じ JVM の次の起動まで構造化ログになる。`logging.structured.format.console` を設定しないプロファイルは
+これを消さない。ログの形式を確かめるテストは、`@BeforeEach` で両方を `System.clearProperty` し、`SpringApplication.run` を明示して起動する
+（キャッシュしたコンテキストはログの仕組みを作り直さない）。テスト下ではメインクラスが `GradleWorkerMain` と推定されるので、
+起動メッセージは `Starting SkillweaveApplication` でなく `using Java` で照合する。
 
 ## 404・409 の例外は機能名を付けず共有する
 機能ごとに例外クラスと `ApiExceptionHandler` のハンドラを足さない。

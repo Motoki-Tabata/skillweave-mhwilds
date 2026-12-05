@@ -36,6 +36,16 @@ vue-tsc の project references（composite）はコンポーネントの型
 - `fakeAuthApi` の既定は未ログインでなく取得不能（`unavailable`）を返す。未ログインを検証するときは
   `fetchCurrentUser` を `{ kind: 'unauthenticated' }` に明示する。
 
+## 契約の型（`lib/api/schema.ts`）を使う境界
+`lib/api/schema.ts` を import するのは `lib/api/` の中だけにする。端末に保存する型など、web の型は自前で持つ。
+`lib/api/` の要求の型は、`Omit` で差し替えたりキャストしたりせずに契約の型を使い、web の型とのずれを型検査で検出する
+（`specs/029-review-carryover/decisions.md` Q120）。
+
+## 外部への送信を表記するときは、本番の画面の通信先を確かめる
+アクセス解析の有無など、外部への送信について画面や文書に書くときは、リポジトリの検索だけで決めない。
+配信経路（Cloudflare など）が HTML にスクリプトを挿入することがある（Web Analytics のビーコン）。
+本番の画面をブラウザで開き、通信先を確かめる。`Accept: text/html` を付けない `curl` の応答には入らないことがある。
+
 ## テスト（Vitest・Playwright）の失敗・flake は推定で直さない
 切り分けの手順の正は `.claude/skills/tsod-build/references/triage.md`。
 
@@ -89,5 +99,15 @@ Dialog 系 spec が `document.body.innerHTML = ''` の後に自動 unmount し�
   `new URL(..., import.meta.url)` は vitest 内で `/@fs/` になり、ファイルパスとして使えない。
 - Playwright の `getByRole('heading', { name })` は部分一致である。連番の見出しなど、
   部分一致で別の見出しにも当たるものには `exact: true` を付ける。
+  `ExternalTextLink` のリンクは例外で、アクセシブルネームの末尾に sr-only の「（新しいタブで開く）」が付くので、`exact: true` を付けない。
+- `locator.filter({ hasNot })` には `page` 起点のロケーターを渡す。`dialog.getByRole(...)` のような親起点のものは
+  要素の内側を起点に探され、何も除外しない。
+- `getByRole('button', { pressed: false })` のように状態で絞ったロケーターは、クリックの後の確認に使い回さない。
+  クリックで状態が変わると、別の要素へ解決し直される。
+- `tsconfig.e2e.json` に DOM の型は無い。`locator.evaluate` の中で `window`・`getComputedStyle` などのブラウザ API を使うときは、
+  `globalThis` を必要な最小の型にキャストして受ける。DOM の型が無いまま使うと `vue-tsc` が落ち、webServer が起動せず e2e が1件も走らない。
+- `test:e2e` の webServer は `SWV_OCR_MEASURE=1` でビルドし、`apps/web/dist` に OCR の測定ページが入る。その後の `dist` は配備に使わない。
 - トーストの文言は Reka の通知用 live region にも重複して出るので、`getByText` で探すときは `exact: true` を付ける。
   複数件を続けて登録する e2e は前のトーストが残るので、一覧の件数の見出しを待つか `.first()` を付ける。
+- 目的が feasible の検索結果の順序や、装飾品の有無を e2e の前提にしない。どの構成が先に出るかはソルバーの版で変わる。
+  前提は、検索の条件から一意に決まる性質に置く。
