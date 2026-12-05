@@ -19,6 +19,8 @@
 - パッチ・マイナーのまとめ PR は、区間の外で扱う。CI が緑ならマージしてよい。機能ブランチには混ぜない。
 - セキュリティ更新は、棚卸しを待たずに個別に取り込む。
 - メジャー更新の PR は、`design/tech-stack.md` の方針で Dependabot からは届かない。届いた場合は、その方針と食い違っているので、マージせずにこの棚卸しで扱う。
+- `highs` も Dependabot からは届かない（マイナーでもブラウザでの求解の時間が変わる）。棚卸しで、`design/tech-stack.md` の「更新の方針」節の個別の基準に従い、画面の測定を取ってから上げる。Node の測定だけで判断しない。
+- `@playwright/test` の版が変わる PR を手元で検証するときは、先に `pnpm --filter @swv/web exec playwright install chromium` を実行する。新しい版が使うブラウザが `~/.cache/ms-playwright/` に無いと、e2e が起動しない。
 
 ## 起票
 

@@ -91,3 +91,5 @@ Dialog 系 spec が `document.body.innerHTML = ''` の後に自動 unmount し�
   部分一致で別の見出しにも当たるものには `exact: true` を付ける。
 - トーストの文言は Reka の通知用 live region にも重複して出るので、`getByText` で探すときは `exact: true` を付ける。
   複数件を続けて登録する e2e は前のトーストが残るので、一覧の件数の見出しを待つか `.first()` を付ける。
+- 目的が feasible の検索結果の順序や、装飾品の有無を e2e の前提にしない。どの構成が先に出るかはソルバーの版で変わる。
+  前提は、検索の条件から一意に決まる性質に置く。
