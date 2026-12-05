@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.0.1](https://github.com/Motoki-Tabata/skillweave-mhwilds/compare/v1.0.0...v1.0.1) (2026-12-05)
+
+
+### 修正
+
+* **deps:** Bump the npm-prod-minor-patch group across 1 directory with 14 updates ([3eaf11c](https://github.com/Motoki-Tabata/skillweave-mhwilds/commit/3eaf11c8a69de75b3ee783ea8dc2b15617389dae))
+* **deps:** Bump the npm-prod-minor-patch group across 1 directory with 14 updates ([4a42e76](https://github.com/Motoki-Tabata/skillweave-mhwilds/commit/4a42e7654ee5f00b4cb626523446888619c84945))
+* **deps:** highs を 1.15.4 に戻し、Dependabot の対象から外す ([15005ff](https://github.com/Motoki-Tabata/skillweave-mhwilds/commit/15005ff8b107b23151c2f973ec40cfee4a0a6e92))
+* **deps:** highs を 1.15.4 に戻し、Dependabot の対象から外す ([6557c43](https://github.com/Motoki-Tabata/skillweave-mhwilds/commit/6557c43ec8961908114c2f4ccee5a4bbf19fc81f))
+
 ## [1.0.0](https://github.com/Motoki-Tabata/skillweave-mhwilds/compare/v0.4.0...v1.0.0) (2026-11-19)
 
 
