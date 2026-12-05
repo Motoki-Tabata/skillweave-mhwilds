@@ -135,3 +135,8 @@
 - 種別: 規律昇華
 - 何が起きたか: springdoc 3.2.0→3.2.1 で依存が `swagger-core-jakarta` 2.2.55 から `swagger-core` 3.0.0（Jackson 3）に変わり、swagger-parser 2.1.x が要求する `swagger-core` 2.2.x と同じ座標で競合して 3.0.0 に解決された。Jackson 2 の `JavaTimeModule` が消え、`OpenAPIV3Parser` の初期化で `NoClassDefFoundError`（#171）。Dependabot のパッチのまとめ PR でも推移的依存のメジャーが入りうる。
 - 提案: `.claude/rules/api-spring.md` に、Gradle のまとめ PR で失敗したら `./gradlew dependencyInsight --dependency <座標>` で推移的依存のメジャーの変化を先に確かめる、を足す（経路 (a)）。
+
+## 2026-12-06 highs のマイナー（1.16.0）で、画面の expectedDamage の 1 件目までが 5 秒の基準を割った。週次の PR では測っていなかった（依存更新の棚卸し 2026Q4・区間外）
+- 種別: 規律昇華
+- 何が起きたか: Dependabot のまとめ PR（#173）で `highs` が 1.15.4 → 1.16.0 に上がり、CI は緑でマージされた。棚卸しで画面の測定を新旧交互に 2 組取ると、1.16.0 は `expectedDamage` の 1 件目までの最大が 7476・7461 ms（1.15.4 は 4363・4882 ms）で 5 秒の基準を割った。Node の測定（`solveBuilds.measure.ts`）では逆に 1.16.0 がやや速く、Node だけでは見逃していた。1.15.4 に戻し、Dependabot で highs を止めた（design/tech-stack.md「HiGHS 1.16.0 のブラウザの Worker での再測定」）。
+- 提案: `.claude/skills/tsod-workflow/references/deps-review.md` に、highs の版を変える PR は Dependabot から来ない（ignore 済み）ので、棚卸しで画面の測定（`pnpm --filter @swv/web run measure --workers=1`）を新旧の版で交互に取ってから上げる、Node の測定だけで判断しない、と足す（経路 (a)）。
