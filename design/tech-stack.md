@@ -12,7 +12,7 @@
 
 **選定時点の最新安定版、ただし公開から7日（クールダウン）を経たもの**を採る。
 
-1. ランタイム・ツールのメジャー版は、検証済みの組み合わせとして Java 25・Node 24・pnpm 11・Gradle 9・Spring Boot 4・Vite 8・Vue 3・Tailwind 4 とする。メジャー版は下記「更新の方針」の棚卸しで判定し、本書に理由を残す。
+1. ランタイム・ツールのメジャー版は、検証済みの組み合わせとして Java 25・Node 24・pnpm 12・Gradle 9・Spring Boot 4・Vite 8・Vue 3・Tailwind 4 とする。メジャー版は下記「更新の方針」の棚卸しで判定し、本書に理由を残す。
 2. ライブラリのパッチ・マイナーは最新を取る。npm は `pnpm-workspace.yaml` の `minimumReleaseAge`（7日）が自動で効く。Maven Central は公開日を確認し、7日未満なら1つ前を選ぶ。
 3. 依存の更新で非推奨・不適合が見つかったものは、本書に判断と理由を残す。
 
@@ -49,8 +49,8 @@ pnpm workspace はリポジトリ直下。共有する開発ツールの版は `
 
 | 項目 | 版 | 備考 |
 |---|---|---|
-| Node.js | 24（`.nvmrc`）。`engines` は `^24.12.0` | |
-| pnpm | 11.25.0（`packageManager`） | 12 系が出ているが、メジャー版は上記「版の選び方」1 のとおり 11 に留める |
+| Node.js | 24（`.nvmrc`）。`engines` は `^24.15.0` | jsdom 31 の `engines` に合わせた（下記「2026Q4 の棚卸し」3） |
+| pnpm | 12.24.0（`packageManager`） | 2026Q4 の棚卸しで 11 から上げた（下記「2026Q4 の棚卸し」2） |
 | Vue | 3.5.43 | |
 | Vue Router | 5.3.1 | |
 | Pinia | 4.0.3 | |
@@ -60,7 +60,7 @@ pnpm workspace はリポジトリ直下。共有する開発ツールの版は `
 | TypeScript | **6.0.3**（7 系は不採用。下記） | catalog |
 | vue-tsc | 3.3.11 | |
 | Vitest（＋ `@vitest/coverage-v8`） | 5.1.2（下記「判断 2」の理由は解消） | catalog |
-| jsdom | 30.1.3 | 31 系へ上げる（「2026Q4 の棚卸し」） |
+| jsdom | 31.0.1 | 2026Q4 の棚卸しで 30 から上げた（「2026Q4 の棚卸し」3） |
 | @vue/test-utils | 2.5.1 | |
 | oxlint / eslint-plugin-oxlint | 1.85.0 | catalog |
 | ESLint | 10.11.0 | catalog |
@@ -83,7 +83,7 @@ pnpm workspace はリポジトリ直下。共有する開発ツールの版は `
 | @lucide/vue | 1.61.0（2026-10-21） | アイコン。`lucide-vue-next` は deprecated |
 | @playwright/test | 1.63.0（2026-09-04） | `apps/web` の devDependencies。e2e と測定。Chromium だけ |
 | wrangler | 4.153.0（2026-10-26） | `apps/web` の devDependencies。Worker の手元の実行とデプロイ。推移的依存の `esbuild`・`workerd` のビルドスクリプトは `allowBuilds` で遮断 |
-| neon（Neon CLI） | 8.23.4（2026-11-06） | リポジトリ直下の devDependencies。完全一致の版。`pnpm exec neon` で使う。手元の運用（`neon link`・接続文字列の取得・使い捨てのブランチ）だけに使い、アプリからは import しない。グローバルに入れると Dependabot の対象外になるので、直下の依存にした。`neon.ts`（`@neon/config`・`@neon/env`）は作らない。ビルドスクリプトを持つ依存は無い |
+| neon（Neon CLI） | 9.10.0（2026-11-26） | リポジトリ直下の devDependencies。完全一致の版。`pnpm exec neon` で使う。手元の運用（`neon link`・接続文字列の取得・使い捨てのブランチ）だけに使い、アプリからは import しない。グローバルに入れると Dependabot の対象外になるので、直下の依存にした。`neon.ts`（`@neon/config`・`@neon/env`）は作らない。ビルドスクリプトを持つ依存は無い |
 | openapi-typescript | 7.13.0 | peer の `typescript ^5.x` は満たさない（6.0.3）が、生成は動作する（CI の型の鮮度検査で毎回確かめる） |
 | @redocly/cli | 2.54.2 | 2.54.3 はクールダウン中 |
 | swagger-ui-dist | 5.33.0 | 定義書の生成時のみ |
@@ -221,11 +221,14 @@ Dependabot の設定（`.github/dependabot.yml`）はこの節に従う。
    次の棚卸しでは3か月を切るので、今回上げる。12 は `pnpm-workspace.yaml` の未知の設定を、版を固定しているとエラーにする。
    手元の写しで 12.24.0 の `pnpm install` を実行し、現行の設定がすべて認識され、供給網の検査を通ることを確かめた。
    lockfile には `packageManagerDependencies` の節が加わる。上記「版の選び方」1 の pnpm を 12 に改める。
+   **実施済み（2026-12-05）**: `pnpm install` で lockfile に加わったのは `packageManagerDependencies` の節だけで、依存の解決は変わらなかった。
 3. **jsdom 31**: 31.0.0 の GA は 2026-11-05。vitest の peer は `jsdom: *`。31 の `engines` が `node: ^24.15.0` を要求するので、
    ルートの `engines` を `^24.15.0` に上げる。破壊的変更は CSS エンジンの入れ替え・解析の非同期化・canvas のバックエンドの変更で、
    OCR の単体テストは `getContext` をモックしているので canvas の変更は当たらない。
+   **実施済み（2026-12-05）**: 31.0.1 で web の単体テスト 1505 件が通った（テストの変更なし）。
 4. **neon（Neon CLI）9**: 9.0.0 の GA は 2026-11-06（1か月は 2026-12-06）。破壊的変更は `neon env pull` が書く
    Functions の変数だけで、このリポジトリは Neon Functions を使わない。
+   **実施済み（2026-12-05）**: クールダウンを満たす 9.10.0 にした。本書と `.claude/**` が使うサブコマンド（`branches`・`connection-string`・`databases`・`init`・`me`・`operations`・`orgs`・`projects`・`status`）と、`init` のフラグ（`-y`・`--agent`・`--org-id`・`--project-id`・`--branch`・`--no-config`）が 9.10.0 の `--help` にあることを確かめた。
 5. **HiGHS の再測定**: `highs` 1.16.0（#173）は上流の HiGHS 1.16 を取り込み、解の選び方が変わった（#174）。
    043 の測定で `expectedDamage` の5秒の基準までの余裕は 1.13 秒しかないので、043 と 023 の測定を同じ測定ファイルで取り直し、本書に記録する。
 
