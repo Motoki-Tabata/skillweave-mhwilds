@@ -130,3 +130,8 @@
 - 種別: 規律昇華
 - 何が起きたか: #173 の手元の再現で、`@playwright/test` 1.65.1 が使う `chromium_headless_shell-1255` が `~/.cache/ms-playwright/` に無く、e2e が起動しなかった。`playwright install chromium` で解消した。
 - 提案: `.claude/skills/tsod-workflow/references/deps-review.md` の「Dependabot の PR」節に、`@playwright/test` の版が変わる PR を手元で検証するときは `pnpm --filter @swv/web exec playwright install chromium` を先に実行する、と足す（経路 (a)）。
+
+## 2026-12-05 springdoc のパッチが推移的に swagger-core のメジャーを引き上げ、contractTest が壊れた（依存更新の棚卸し 2026Q4・区間外）
+- 種別: 規律昇華
+- 何が起きたか: springdoc 3.2.0→3.2.1 で依存が `swagger-core-jakarta` 2.2.55 から `swagger-core` 3.0.0（Jackson 3）に変わり、swagger-parser 2.1.x が要求する `swagger-core` 2.2.x と同じ座標で競合して 3.0.0 に解決された。Jackson 2 の `JavaTimeModule` が消え、`OpenAPIV3Parser` の初期化で `NoClassDefFoundError`（#171）。Dependabot のパッチのまとめ PR でも推移的依存のメジャーが入りうる。
+- 提案: `.claude/rules/api-spring.md` に、Gradle のまとめ PR で失敗したら `./gradlew dependencyInsight --dependency <座標>` で推移的依存のメジャーの変化を先に確かめる、を足す（経路 (a)）。
