@@ -17,6 +17,7 @@ interface RawMaster {
     element?: { type: string; value: number }
     skills: { skillId: string; level: number }[]
     setBonusIds: unknown[]
+    slots: { level: number; target: string }[]
   }[]
   skills: {
     id: string
@@ -33,6 +34,22 @@ interface RawMaster {
     setBonusIds: string[]
   }[]
   setBonuses: { id: string; skillId: string; thresholds: { level: number; pieces: number }[] }[]
+  decorations: {
+    id: string
+    skills: { skillId: string; level: number }[]
+    slotLevel: number
+    target: string
+  }[]
+  charms: { skills: { skillId: string; level: number }[] }[]
+}
+
+/** 武器・防具・護石のどれにも付かず、武器スロットの装飾品からしか得られない武器スキルと、それを付けられる武器。 */
+export interface DecorationOnlySkill {
+  skillId: string
+  /** そのスキルを持つ装飾品の名前（2つ以上。どれも武器のスロットに入る） */
+  decorationNames: string[]
+  /** スキル・シリーズ／グループスキルを持たず、上の装飾品がどれも入る武器スロットを持つ武器の名前（名前は一意） */
+  weaponName: string
 }
 
 /** 武器の付与スキルがあって初めて満たせる、シリーズ Lv2 とグループ Lv1 の組（上位の防具のみ）。 */
@@ -71,6 +88,8 @@ export interface MasterInfo {
   weaponNameWithSkill: (weaponType: string, skillId: string, level: number) => string
   /** スキルの指定レベルの、`weaponTypes` を持つ効果（値と武器種の配列） */
   weaponTypeEffects: (skillId: string, level: number) => { value: number; weaponTypes: string[] }[]
+  /** 装飾品からしか得られない武器スキル（マスターの並びで先頭）と、その装飾品・武器 */
+  decorationOnlySkill: () => DecorationOnlySkill
 }
 
 /** 防具の部位ごとの (シリーズの部位数, グループの部位数) の選び方で、必要部位数に届く組合せがあるか。 */
@@ -211,7 +230,40 @@ export function loadMasterInfo(): MasterInfo {
     )
   }
 
+  const decorationOnlySkill: MasterInfo['decorationOnlySkill'] = () => {
+    // 鑑定護石の出現パターン（appraisedCharm）は検索の候補ではない（検索の候補はユーザーが登録した鑑定護石だけ）ので見ない
+    const owned = new Set(
+      [...master.weapons, ...master.armors, ...master.charms].flatMap((x) =>
+        x.skills.map((s) => s.skillId),
+      ),
+    )
+    const weaponNames = master.weapons.map((w) => dictionaryName(w.id))
+    for (const skill of master.skills) {
+      if (skill.kind !== 'weapon' || owned.has(skill.id)) continue
+      const decorations = master.decorations.filter((d) =>
+        d.skills.some((s) => s.skillId === skill.id),
+      )
+      if (decorations.length < 2 || decorations.some((d) => d.target !== 'weapon')) continue
+      const need = Math.max(...decorations.map((d) => d.slotLevel))
+      const weapon = master.weapons.find((w) => {
+        if (w.skills.length > 0 || w.setBonusIds.length > 0) return false
+        if (!w.slots.some((s) => s.target === 'weapon' && s.level >= need)) return false
+        // 武器の選択は名前の前方一致で行うので、名前が他の武器の名前の先頭に当たらないものに限る
+        const name = dictionaryName(w.id)
+        return weaponNames.filter((n) => n.startsWith(name)).length === 1
+      })
+      if (weapon === undefined) continue
+      return {
+        skillId: skill.id,
+        decorationNames: decorations.map((d) => dictionaryName(d.id)),
+        weaponName: dictionaryName(weapon.id),
+      }
+    }
+    throw new Error('装飾品からしか得られない武器スキルと、それを付けられる武器がマスターに無い')
+  }
+
   return {
+    decorationOnlySkill,
     weaponNameWithSkill,
     weaponTypeEffects,
     headArmorWithSkill,
