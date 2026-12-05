@@ -60,6 +60,10 @@ updates:
     ignore:
       - dependency-name: '*'
         update-types: ['version-update:semver-major']
+      # highs はマイナーでもブラウザでの求解の時間が変わり、5 秒の基準を割ることがある
+      # （1.16.0 で再現）。週次の PR では測り直さないので、すべての版を四半期の棚卸しで
+      # 測定とともに上げる（design/tech-stack.md「更新の方針」の個別の基準）。
+      - dependency-name: 'highs'
 
   - package-ecosystem: github-actions
     directory: /

@@ -70,10 +70,10 @@ pnpm workspace はリポジトリ直下。共有する開発ツールの版は `
 | @vue/eslint-config-prettier | 10.2.0 | |
 | Prettier | 3.9.9 | catalog |
 | @types/node | 24.19.4 | catalog。メジャーは Node 本体に合わせる（下記「更新の方針」）。`packages/solver` の devDependencies（テストと測定が Node の型を使う） |
-| highs（HiGHS の WASM 版） | 1.16.0（2026-11-20） | `packages/solver` の dependencies。完全一致の版。MIT。採用（下記「HiGHS の測定結果」） |
+| highs（HiGHS の WASM 版） | 1.15.4（2026-10-16） | `packages/solver` の dependencies。完全一致の版。MIT。採用（下記「HiGHS の測定結果」）。1.16.0 は性能の基準を割るので戻した（「2026Q4 の棚卸し」5） |
 | yaml | 2.9.1（2026-09-11） | `packages/data` の devDependencies。完全一致の版。ISC・依存0。パイプラインがオーバーレイ（`overlays/*.yaml`）を読むときだけ使い、ブラウザへは配信しない。provenance は 2.9.0 以前にも無く、`trustPolicy: no-downgrade` に抵触しない |
 | `@swv/solver`・`@swv/data` | `workspace:*` | `apps/web` の dependencies。ソルバーの入口と型、マスターの型（`import type` だけ） |
-| highs | 1.16.0（2026-11-20） | `apps/web` の dependencies。Worker で HiGHS を初期化する。`packages/solver` と同じ版 |
+| highs | 1.15.4（2026-10-16） | `apps/web` の dependencies。Worker で HiGHS を初期化する。`packages/solver` と同じ版 |
 | reka-ui | 2.10.5（2026-09-21） | shadcn-vue の部品の土台。2.11.0 はクールダウン中。推移的依存の `vue-demi` のビルドスクリプトは `allowBuilds` で遮断（`@floating-ui/vue` 経由。0.14.x の既定の出力は Vue 3 向け） |
 | class-variance-authority | 0.7.1（2024-11-26） | shadcn-vue の部品の variant |
 | clsx | 2.1.1（2024-04-23） | `cn()` |
@@ -187,6 +187,9 @@ Dependabot の設定（`.github/dependabot.yml`）はこの節に従う。
   - **Java・Node**: LTS だけを使う。次の LTS への移行は、LTS 入りから半年たってからの棚卸しで行う。
     現行 LTS のサポートが終わる1年前までには移る。
   - **@types/node**: メジャーは Node 本体のメジャーに合わせる。
+  - **highs**: マイナーでもブラウザでの求解の時間が変わる（1.16.0 で `expectedDamage` の 1 件目までが 5 秒を超えた。「2026Q4 の棚卸し」5）。
+    Dependabot ではすべての版を止め、棚卸しで `pnpm --filter @swv/web run measure --workers=1` を新旧の版で交互に測ってから上げる。
+    Node の測定（`solveBuilds.measure.ts`）だけでは判断しない（1.16.0 の悪化は Node では出なかった）。
   - **vitest と @vitest/coverage-v8**: 同じ版にそろえて、1本の PR で上げる。
   - **pnpm**: 上記「版の選び方」1 に従う。
   - **PostgreSQL**: 本番のマネージド DB は Neon に決めた（`specs/028-api-prod-config/decisions.md` Q87）。本番も 18 で動かす（同 Q129）。メジャーを上げるには Neon の新しいプロジェクトへ移す必要があるので、次のメジャーへは手元と本番の移行の手順を決めてから上げる。
@@ -231,6 +234,8 @@ Dependabot の設定（`.github/dependabot.yml`）はこの節に従う。
    **実施済み（2026-12-05）**: クールダウンを満たす 9.10.0 にした。本書と `.claude/**` が使うサブコマンド（`branches`・`connection-string`・`databases`・`init`・`me`・`operations`・`orgs`・`projects`・`status`）と、`init` のフラグ（`-y`・`--agent`・`--org-id`・`--project-id`・`--branch`・`--no-config`）が 9.10.0 の `--help` にあることを確かめた。
 5. **HiGHS の再測定**: `highs` 1.16.0（#173）は上流の HiGHS 1.16 を取り込み、解の選び方が変わった（#174）。
    043 の測定で `expectedDamage` の5秒の基準までの余裕は 1.13 秒しかないので、043 と 023 の測定を同じ測定ファイルで取り直し、本書に記録する。
+   **実施済み（2026-12-06）**: 1.16.0 では `expectedDamage` の 1 件目までの最大が 5 秒を超えた（下記「HiGHS 1.16.0 のブラウザの Worker での再測定」）。
+   1.15.4 に戻し、Dependabot で highs を止めた（上記「更新の方針」の個別の基準）。
 
 Dependabot の対象外の点検: Java は 25（Corretto 25 は LTS で、サポート終了は 2032-10）で変えない。
 Gradle の最新は 9.9.3 で、10 はナイトリーだけ（wrapper の更新は週次の PR）。SonarQube のイメージは手元だけで、週次の PR で取り込む。
@@ -1126,6 +1131,29 @@ API は JaCoCo（`./gradlew test contractTest jacocoTestReport`）、pnpm worksp
 - 状態の内訳（36 回）: found 27・infeasible 9（生産護石オフの解なし 3 ケース × 3 回）・timeout 0。1 件目の時間は found の測定だけで取れ、infeasible の測定は最大から除いている。
 - 再測定（レビューで測定ハーネスの合否を直した後。打ち切りと「found なのに 1 件目なし」を PASS にしない）: 1 件目までの最大は 851.0 ms（生産護石オンが 851.0・オフが 842.5）、合計時間の最大は 7946.7 ms、状態は上と同じ内訳で、5 秒の判定は PASS。最初の測定と同じ結論。
 - 判断: 5 秒の基準に合格したので、区間 D を止めない（AC-12）。
+
+## HiGHS 1.16.0 のブラウザの Worker での再測定（2026Q4 の棚卸し・2026-12-06）
+
+**結論: `highs` 1.16.0 では `expectedDamage` の 1 件目までの最大が 2 組とも 5 秒を超え（7475.6・7460.6 ms）、5 秒の基準（`specs/024-worker-solve-perf/decisions.md` Q50）を割った。1.15.4 は 2 組とも合格した（4363.2・4881.9 ms）。1.15.4 に戻す。**
+
+- 条件: 043（火力）と 023（属性）の節と同じ測定ファイル・条件に、防御力の最大化（`solver-ui.measure.ts`）を加えた。
+  `pnpm --filter @swv/web run measure --workers=1 e2e/measure/damage-ui.measure.ts e2e/measure/element-ui.measure.ts e2e/measure/solver-ui.measure.ts`。
+  版の順序の影響を見るため、1 組目は 1.15.4 → 1.16.0、2 組目は 1.16.0 → 1.15.4 の順で続けて測った。
+- 測定環境: Node v24.23.0・linux x64（WSL2）・AMD Ryzen 7 5700X・Chromium 159（Playwright）・マスターの版 `2026.11.4`。
+
+最大（ms。生産護石のオンとオフの全ケース・各 3 回）:
+
+| 指標 | 1.15.4（1 組目） | 1.16.0（1 組目） | 1.16.0（2 組目） | 1.15.4（2 組目） |
+|---|---|---|---|---|
+| `expectedDamage` の 1 件目まで（基準 5 秒） | 4363.2 | **7475.6** | **7460.6** | 4881.9 |
+| `expectedElement` の 1 件目まで（基準 5 秒） | 855.3 | 1414.3 | 1920.5 | 867.8 |
+| `expectedElement` の合計 | 7954.8 | 14191.7 | 11673.8 | 9511.9 |
+| `defense` の合計（基準 3 秒） | 2487.3 | 1517.7 | 1391.1 | 1403.5 |
+
+- `expectedDamage` で最も遅いのは k=3 解ありで、1.16.0 は 5882〜7476 ms、1.15.4 は 4350〜4882 ms。1.16.0 は上限（30 秒）で打ち切られるケースも増えた。
+- 解なし（`infeasible`）の時間は、1.15.4 が約 140〜250 ms、1.16.0 が約 250〜355 ms。
+- Node の測定（`pnpm --filter @swv/solver run measure`。各版 2 回を交互に）では、`expectedDamage` の 1 件目までの最大は 1.15.4 が 5581.9・5549.6 ms、1.16.0 が 5044.4・5154.8 ms で、悪化は出なかった。`expectedElement` の 1 件目までの最大は 1.15.4 が 288.3・283.4 ms、1.16.0 が 438.1・488.6 ms で、画面と同じ向きに遅くなった。Node と画面で `expectedDamage` の向きが逆になった理由は調べていない。
+- 判断: 1.15.4 に戻す。次に上げるときは、上記「更新の方針」の個別の基準に従い、画面の測定を新旧の版で交互に取る。
 
 ## 既知の警告
 
