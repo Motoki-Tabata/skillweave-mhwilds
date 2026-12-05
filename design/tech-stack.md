@@ -83,7 +83,7 @@ pnpm workspace はリポジトリ直下。共有する開発ツールの版は `
 | @lucide/vue | 1.61.0（2026-10-21） | アイコン。`lucide-vue-next` は deprecated |
 | @playwright/test | 1.63.0（2026-09-04） | `apps/web` の devDependencies。e2e と測定。Chromium だけ |
 | wrangler | 4.153.0（2026-10-26） | `apps/web` の devDependencies。Worker の手元の実行とデプロイ。推移的依存の `esbuild`・`workerd` のビルドスクリプトは `allowBuilds` で遮断 |
-| neon（Neon CLI） | 8.23.4（2026-11-06） | リポジトリ直下の devDependencies。完全一致の版。`pnpm exec neon` で使う。手元の運用（`neon link`・接続文字列の取得・使い捨てのブランチ）だけに使い、アプリからは import しない。グローバルに入れると Dependabot の対象外になるので、直下の依存にした。`neon.ts`（`@neon/config`・`@neon/env`）は作らない。ビルドスクリプトを持つ依存は無い |
+| neon（Neon CLI） | 9.10.0（2026-11-26） | リポジトリ直下の devDependencies。完全一致の版。`pnpm exec neon` で使う。手元の運用（`neon link`・接続文字列の取得・使い捨てのブランチ）だけに使い、アプリからは import しない。グローバルに入れると Dependabot の対象外になるので、直下の依存にした。`neon.ts`（`@neon/config`・`@neon/env`）は作らない。ビルドスクリプトを持つ依存は無い |
 | openapi-typescript | 7.13.0 | peer の `typescript ^5.x` は満たさない（6.0.3）が、生成は動作する（CI の型の鮮度検査で毎回確かめる） |
 | @redocly/cli | 2.54.2 | 2.54.3 はクールダウン中 |
 | swagger-ui-dist | 5.33.0 | 定義書の生成時のみ |
@@ -228,6 +228,7 @@ Dependabot の設定（`.github/dependabot.yml`）はこの節に従う。
    **実施済み（2026-12-05）**: 31.0.1 で web の単体テスト 1505 件が通った（テストの変更なし）。
 4. **neon（Neon CLI）9**: 9.0.0 の GA は 2026-11-06（1か月は 2026-12-06）。破壊的変更は `neon env pull` が書く
    Functions の変数だけで、このリポジトリは Neon Functions を使わない。
+   **実施済み（2026-12-05）**: クールダウンを満たす 9.10.0 にした。本書と `.claude/**` が使うサブコマンド（`branches`・`connection-string`・`databases`・`init`・`me`・`operations`・`orgs`・`projects`・`status`）と、`init` のフラグ（`-y`・`--agent`・`--org-id`・`--project-id`・`--branch`・`--no-config`）が 9.10.0 の `--help` にあることを確かめた。
 5. **HiGHS の再測定**: `highs` 1.16.0（#173）は上流の HiGHS 1.16 を取り込み、解の選び方が変わった（#174）。
    043 の測定で `expectedDamage` の5秒の基準までの余裕は 1.13 秒しかないので、043 と 023 の測定を同じ測定ファイルで取り直し、本書に記録する。
 
