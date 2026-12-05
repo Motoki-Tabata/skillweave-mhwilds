@@ -14,17 +14,13 @@ spotless = "8.11.0"
 java = "25"
 
 # --- ライブラリ（Spring Boot BOM の管理外、または明示が必要なもの） ---
-springdoc-openapi = "3.2.0"
+springdoc-openapi = "3.2.1"
 testcontainers-postgresql = "2.0.5" # 座標変更に注意: org.testcontainers:testcontainers-postgresql
-swagger-parser = "2.1.48"           # contracts/openapi.yaml と実装の突合（contractTest）用
-jaxb-api = "2.3.1"                  # swagger-core の @XmlElement 参照解決に必要（Java 11+ で JDK 同梱が廃止された）
 
 [libraries]
 springdoc-openapi-starter-webmvc-ui = { module = "org.springdoc:springdoc-openapi-starter-webmvc-ui", version.ref = "springdoc-openapi" }
 testcontainers-postgresql = { module = "org.testcontainers:testcontainers-postgresql", version.ref = "testcontainers-postgresql" }
 testcontainers-junit-jupiter = { module = "org.testcontainers:testcontainers-junit-jupiter", version.ref = "testcontainers-postgresql" }
-swagger-parser = { module = "io.swagger.parser.v3:swagger-parser", version.ref = "swagger-parser" }
-jaxb-api = { module = "javax.xml.bind:jaxb-api", version.ref = "jaxb-api" }
 
 [plugins]
 spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }

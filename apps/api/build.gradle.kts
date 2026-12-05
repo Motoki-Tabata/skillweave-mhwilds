@@ -59,13 +59,6 @@ dependencies {
     testImplementation("org.springframework.boot:spring-boot-testcontainers")
     testImplementation(libs.testcontainers.postgresql)
     testImplementation(libs.testcontainers.junit.jupiter)
-    // contracts/openapi.yaml（$ref込み）を解決してパースするための contractTest 専用依存
-    testImplementation(libs.swagger.parser)
-    // swagger-parser がテストクラスパスに乗ると、springdoc が /v3/api-docs を生成する際に
-    // swagger-core のモデルクラス（Schema 等）が持つ @XmlElement の解決で
-    // NoClassDefFoundError: javax/xml/bind/annotation/XmlElement が発生する
-    // （javax.xml.bind は Java 11 で JDK 同梱が廃止された）。contractTest 実行時のみ必要。
-    testRuntimeOnly(libs.jaxb.api)
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 

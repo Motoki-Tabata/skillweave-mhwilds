@@ -32,11 +32,10 @@
 | Flyway | 12.4.0（＋ `flyway-database-postgresql`） | Boot BOM が解決。`flyway-database-postgresql` が無いと "Unsupported Database" で起動失敗する |
 | Jackson | 3.1.5（`tools.jackson`） | Boot BOM が解決 |
 | Tomcat | 11.0.24 | Boot BOM が解決 |
-| springdoc-openapi | 3.2.0 | 3.2.1 は contractTest を組み替えてから上げる（「2026Q4 の棚卸し」） |
+| springdoc-openapi | 3.2.1 | `swagger-core` 3.0.0（Jackson 3）を持ち込む。contractTest もこの swagger-core で契約と `/v3/api-docs` を読む（「2026Q4 の棚卸し」1） |
 | Spotless（palantir-java-format） | 8.10.3 | フォーマッタの版は固定せず、JDK に対応する版の選択を Spotless に委ねる（固定すると JDK 25 非対応の版を固定しうる） |
 | Testcontainers | 2.0.5 | 座標は `org.testcontainers:testcontainers-postgresql` |
 | JUnit Jupiter | 6.0.3 | Boot BOM が解決 |
-| swagger-parser | 2.1.48 | contractTest 専用。swagger-core が参照する `javax.xml.bind` が JDK に無いため、`jaxb-api` 2.3.1 を testRuntimeOnly で併用 |
 
 ### 後の機能で導入するもの
 
@@ -217,6 +216,7 @@ Dependabot の設定（`.github/dependabot.yml`）はこの節に従う。
    突合するのはパス・メソッド・operationId・レスポンスのステータスの集合と `x-swv-status` だけで、ステータスのキーは `$ref` の外にあるため、
    深い参照の解決は要らない（現行の契約の 18 オペレーションを読めることを使い捨てのスクリプトで確認済み。実装側の `/v3/api-docs` の読み込みは PR で確かめる）。
    swagger-parser と `jaxb-api` は依存から外す。契約の構文の検査は `pnpm contract:lint`（Redocly）が担う。
+   **実施済み（2026-12-05）**: contractTest の 3 件が通り、契約の operationId を1つ変えると2件が落ちることを確かめた。
 2. **pnpm 12（12.24.0）**: 12.0.0 の GA は 2026-08-26。pnpm 11 のサポートは 2027-04-30 まで（pnpm の `SECURITY.md`）で、
    次の棚卸しでは3か月を切るので、今回上げる。12 は `pnpm-workspace.yaml` の未知の設定を、版を固定しているとエラーにする。
    手元の写しで 12.24.0 の `pnpm install` を実行し、現行の設定がすべて認識され、供給網の検査を通ることを確かめた。
