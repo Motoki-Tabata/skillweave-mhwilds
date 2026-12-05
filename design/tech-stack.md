@@ -12,7 +12,7 @@
 
 **選定時点の最新安定版、ただし公開から7日（クールダウン）を経たもの**を採る。
 
-1. ランタイム・ツールのメジャー版は、検証済みの組み合わせとして Java 25・Node 24・pnpm 11・Gradle 9・Spring Boot 4・Vite 8・Vue 3・Tailwind 4 とする。メジャー版は下記「更新の方針」の棚卸しで判定し、本書に理由を残す。
+1. ランタイム・ツールのメジャー版は、検証済みの組み合わせとして Java 25・Node 24・pnpm 12・Gradle 9・Spring Boot 4・Vite 8・Vue 3・Tailwind 4 とする。メジャー版は下記「更新の方針」の棚卸しで判定し、本書に理由を残す。
 2. ライブラリのパッチ・マイナーは最新を取る。npm は `pnpm-workspace.yaml` の `minimumReleaseAge`（7日）が自動で効く。Maven Central は公開日を確認し、7日未満なら1つ前を選ぶ。
 3. 依存の更新で非推奨・不適合が見つかったものは、本書に判断と理由を残す。
 
@@ -50,7 +50,7 @@ pnpm workspace はリポジトリ直下。共有する開発ツールの版は `
 | 項目 | 版 | 備考 |
 |---|---|---|
 | Node.js | 24（`.nvmrc`）。`engines` は `^24.12.0` | |
-| pnpm | 11.25.0（`packageManager`） | 12 系が出ているが、メジャー版は上記「版の選び方」1 のとおり 11 に留める |
+| pnpm | 12.24.0（`packageManager`） | 2026Q4 の棚卸しで 11 から上げた（下記「2026Q4 の棚卸し」2） |
 | Vue | 3.5.43 | |
 | Vue Router | 5.3.1 | |
 | Pinia | 4.0.3 | |
@@ -221,6 +221,7 @@ Dependabot の設定（`.github/dependabot.yml`）はこの節に従う。
    次の棚卸しでは3か月を切るので、今回上げる。12 は `pnpm-workspace.yaml` の未知の設定を、版を固定しているとエラーにする。
    手元の写しで 12.24.0 の `pnpm install` を実行し、現行の設定がすべて認識され、供給網の検査を通ることを確かめた。
    lockfile には `packageManagerDependencies` の節が加わる。上記「版の選び方」1 の pnpm を 12 に改める。
+   **実施済み（2026-12-05）**: `pnpm install` で lockfile に加わったのは `packageManagerDependencies` の節だけで、依存の解決は変わらなかった。
 3. **jsdom 31**: 31.0.0 の GA は 2026-11-05。vitest の peer は `jsdom: *`。31 の `engines` が `node: ^24.15.0` を要求するので、
    ルートの `engines` を `^24.15.0` に上げる。破壊的変更は CSS エンジンの入れ替え・解析の非同期化・canvas のバックエンドの変更で、
    OCR の単体テストは `getContext` をモックしているので canvas の変更は当たらない。

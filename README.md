@@ -60,7 +60,7 @@
 | Web | Vue 3 / TypeScript 6 / Vite 8 / Tailwind CSS 4 /（shadcn-vue + Reka UI は 004 から） |
 | packages | TypeScript 6 / Vitest 5 |
 | Data | PostgreSQL 18 |
-| パッケージ管理 | pnpm 11（リポジトリ直下の workspace。クールダウン・ビルドスクリプト遮断・信頼度の低下の拒否を有効化） |
+| パッケージ管理 | pnpm 12（リポジトリ直下の workspace。クールダウン・ビルドスクリプト遮断・信頼度の低下の拒否を有効化） |
 
 ---
 
@@ -68,7 +68,7 @@
 
 - JDK 25（Amazon Corretto 25 推奨）
 - Node.js 24（24.12.0 以上）
-- pnpm 11.25.0
+- pnpm 12.24.0
 - Docker（PostgreSQL と、テストの Testcontainers 用）
 
 ## セットアップ
