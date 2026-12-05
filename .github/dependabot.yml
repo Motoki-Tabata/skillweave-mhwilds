@@ -23,6 +23,11 @@ updates:
     ignore:
       - dependency-name: '*'
         update-types: ['version-update:semver-major']
+      # Spring Boot の新しいマイナーは推移的依存のメジャーを含むので、メジャーと同じく
+      # 四半期の棚卸しで扱う（design/tech-stack.md「更新の方針」の個別の基準）。
+      # プラグイン ID（org.springframework.boot）と、group が org.springframework.boot の座標に当てる。
+      - dependency-name: 'org.springframework.boot*'
+        update-types: ['version-update:semver-minor']
 
   # pnpm も "npm" エコシステムで検出される（pnpm-lock.yaml を自動認識、pnpm 専用の
   # 値は存在しない）。pnpm workspace はリポジトリ直下にあるため directory は / とする。

@@ -23,7 +23,7 @@
 | 項目 | 版 | 備考 |
 |---|---|---|
 | Java（toolchain） | 25（Amazon Corretto 25.0.4.1 で実測） | LTS。CI も corretto 25 |
-| Gradle（wrapper） | 9.8.0 | `distributionSha256Sum` 付き |
+| Gradle（wrapper） | 9.8.2 | `distributionSha256Sum` 付き |
 | Spring Boot | 4.1.2 | `libs.versions.toml` の宣言（`./gradlew dependencies` で実測） |
 | Spring Security（`spring-boot-starter-security`・`spring-boot-starter-security-oauth2-client`） | 7.1.2 | 009 で導入。Boot BOM が解決。Boot 4 のスターター名は `-security-oauth2-client`（旧 `-oauth2-client` ではない）。テスト用は `spring-boot-starter-security-test` |
 | Spring Session JDBC（`spring-boot-starter-session-jdbc`） | 4.1.1 | 009 で導入。Boot BOM が解決。テーブルは Flyway の V2 で作る（jar 同梱の `schema-postgresql.sql` と一致を確認済み） |
@@ -32,7 +32,7 @@
 | Flyway | 12.4.0（＋ `flyway-database-postgresql`） | Boot BOM が解決。`flyway-database-postgresql` が無いと "Unsupported Database" で起動失敗する |
 | Jackson | 3.1.5（`tools.jackson`） | Boot BOM が解決 |
 | Tomcat | 11.0.24 | Boot BOM が解決 |
-| springdoc-openapi | 3.1.1 | |
+| springdoc-openapi | 3.2.0 | 3.2.1 は contractTest を組み替えてから上げる（「2026Q4 の棚卸し」） |
 | Spotless（palantir-java-format） | 8.10.3 | フォーマッタの版は固定せず、JDK に対応する版の選択を Spotless に委ねる（固定すると JDK 25 非対応の版を固定しうる） |
 | Testcontainers | 2.0.5 | 座標は `org.testcontainers:testcontainers-postgresql` |
 | JUnit Jupiter | 6.0.3 | Boot BOM が解決 |
@@ -60,8 +60,8 @@ pnpm workspace はリポジトリ直下。共有する開発ツールの版は `
 | Tailwind CSS（＋ `@tailwindcss/vite`） | 4.3.3 | |
 | TypeScript | **6.0.3**（7 系は不採用。下記） | catalog |
 | vue-tsc | 3.3.11 | |
-| Vitest（＋ `@vitest/coverage-v8`） | **5.0.1**（下記） | catalog |
-| jsdom | 30.1.1 | |
+| Vitest（＋ `@vitest/coverage-v8`） | 5.1.2（下記「判断 2」の理由は解消） | catalog |
+| jsdom | 30.1.3 | 31 系へ上げる（「2026Q4 の棚卸し」） |
 | @vue/test-utils | 2.5.1 | |
 | oxlint / eslint-plugin-oxlint | 1.85.0 | catalog |
 | ESLint | 10.11.0 | catalog |
@@ -70,11 +70,11 @@ pnpm workspace はリポジトリ直下。共有する開発ツールの版は `
 | @vue/eslint-config-typescript | 14.9.0 | |
 | @vue/eslint-config-prettier | 10.2.0 | |
 | Prettier | 3.9.9 | catalog |
-| @types/node | 24.19.2 | catalog。メジャーは Node 本体に合わせる（下記「更新の方針」）。`packages/solver` の devDependencies（テストと測定が Node の型を使う） |
-| highs（HiGHS の WASM 版） | 1.15.3（2026-09-11） | `packages/solver` の dependencies。完全一致の版。MIT。採用（下記「HiGHS の測定結果」） |
+| @types/node | 24.19.4 | catalog。メジャーは Node 本体に合わせる（下記「更新の方針」）。`packages/solver` の devDependencies（テストと測定が Node の型を使う） |
+| highs（HiGHS の WASM 版） | 1.16.0（2026-11-20） | `packages/solver` の dependencies。完全一致の版。MIT。採用（下記「HiGHS の測定結果」） |
 | yaml | 2.9.1（2026-09-11） | `packages/data` の devDependencies。完全一致の版。ISC・依存0。パイプラインがオーバーレイ（`overlays/*.yaml`）を読むときだけ使い、ブラウザへは配信しない。provenance は 2.9.0 以前にも無く、`trustPolicy: no-downgrade` に抵触しない |
 | `@swv/solver`・`@swv/data` | `workspace:*` | `apps/web` の dependencies。ソルバーの入口と型、マスターの型（`import type` だけ） |
-| highs | 1.15.3（2026-09-11） | `apps/web` の dependencies。Worker で HiGHS を初期化する。`packages/solver` と同じ版 |
+| highs | 1.16.0（2026-11-20） | `apps/web` の dependencies。Worker で HiGHS を初期化する。`packages/solver` と同じ版 |
 | reka-ui | 2.10.5（2026-09-21） | shadcn-vue の部品の土台。2.11.0 はクールダウン中。推移的依存の `vue-demi` のビルドスクリプトは `allowBuilds` で遮断（`@floating-ui/vue` 経由。0.14.x の既定の出力は Vue 3 向け） |
 | class-variance-authority | 0.7.1（2024-11-26） | shadcn-vue の部品の variant |
 | clsx | 2.1.1（2024-04-23） | `cn()` |
@@ -84,7 +84,7 @@ pnpm workspace はリポジトリ直下。共有する開発ツールの版は `
 | @lucide/vue | 1.61.0（2026-10-21） | アイコン。`lucide-vue-next` は deprecated |
 | @playwright/test | 1.63.0（2026-09-04） | `apps/web` の devDependencies。e2e と測定。Chromium だけ |
 | wrangler | 4.153.0（2026-10-26） | `apps/web` の devDependencies。Worker の手元の実行とデプロイ。推移的依存の `esbuild`・`workerd` のビルドスクリプトは `allowBuilds` で遮断 |
-| neon（Neon CLI） | 8.14.0（2026-10-30） | リポジトリ直下の devDependencies。完全一致の版。`pnpm exec neon` で使う。手元の運用（`neon link`・接続文字列の取得・使い捨てのブランチ）だけに使い、アプリからは import しない。グローバルに入れると Dependabot の対象外になるので、直下の依存にした。`neon.ts`（`@neon/config`・`@neon/env`）は作らない。ビルドスクリプトを持つ依存は無い |
+| neon（Neon CLI） | 8.23.4（2026-11-06） | リポジトリ直下の devDependencies。完全一致の版。`pnpm exec neon` で使う。手元の運用（`neon link`・接続文字列の取得・使い捨てのブランチ）だけに使い、アプリからは import しない。グローバルに入れると Dependabot の対象外になるので、直下の依存にした。`neon.ts`（`@neon/config`・`@neon/env`）は作らない。ビルドスクリプトを持つ依存は無い |
 | openapi-typescript | 7.13.0 | peer の `typescript ^5.x` は満たさない（6.0.3）が、生成は動作する（CI の型の鮮度検査で毎回確かめる） |
 | @redocly/cli | 2.54.2 | 2.54.3 はクールダウン中 |
 | swagger-ui-dist | 5.33.0 | 定義書の生成時のみ |
@@ -108,6 +108,7 @@ TypeScript 7.0.2（2026-07-08）は出ているが、typescript-eslint の最新
   3.2.2 は provenance が無い（3.2.0・3.2.1 にはある）。pnpm の `trustPolicy: no-downgrade` が
   `ERR_PNPM_TRUST_DOWNGRADE` で止める。3.2.2 は 2025-01 公開・同一メンテナで悪性の兆候は無いが、
   ポリシーに例外を作る理由も無いため、依存が変わる前の 5.0.1 に留める。上げるときは同じ点を再確認する。
+- **解消（2026-12-05 の棚卸しで確認）**: 現行の 5.1.2 では `why-is-node-running` が provenance のある 3.2.1 に解決される（`pnpm-lock.yaml`）。
 
 ### 3. PWA は vite-plugin-pwa・workbox を使わず、依存を足さない自前の Service Worker にした
 
@@ -170,7 +171,8 @@ Dependabot の設定（`.github/dependabot.yml`）はこの節に従う。
 
 ### メジャー: 四半期の棚卸しで計画して上げる
 
-- Dependabot の `ignore` で、すべてのメジャーの version updates を止める。
+- Dependabot の `ignore` で、すべてのメジャーの version updates を止める。gradle では、Spring Boot（`org.springframework.boot*`）の
+  マイナーも止める（下記「個別の基準」。2026-12-05 に、gradle-minor-patch の PR #171 に 4.2.0 が混ざって届いたことで分かった）。
 - 棚卸しは 1月・4月・7月・10月の初めに行う。機能開発の区切りに、`chore/deps-review-YYYYQn` ブランチで進める。
   1. `pnpm outdated -r` と Maven Central のメタデータで、メジャーの差分と非推奨のパッケージを一覧にする。
   2. Dependabot の対象外（`.nvmrc`・CI の `java-version`）を点検する。compose のイメージのメジャーもここで見る。
@@ -190,15 +192,45 @@ Dependabot の設定（`.github/dependabot.yml`）はこの節に従う。
   - **pnpm**: 上記「版の選び方」1 に従う。
   - **PostgreSQL**: 本番のマネージド DB は Neon に決めた（`specs/028-api-prod-config/decisions.md` Q87）。本番も 18 で動かす（同 Q129）。メジャーを上げるには Neon の新しいプロジェクトへ移す必要があるので、次のメジャーへは手元と本番の移行の手順を決めてから上げる。
 
-### 見送り・是正待ちの一覧（2026-10-02 時点）
+### 見送り・是正待ちの一覧（2026-12-05 時点）
 
 | 対象 | 現行 | 状態 | 次に見直す条件 |
 |---|---|---|---|
-| TypeScript | 6.0.3 | 7.x は見送り（上記「判断 1」） | typescript-eslint の peer が 7 を許したとき |
-| vitest / @vitest/coverage-v8 | 5.0.1 | 5.0.3 で `why-is-node-running` が provenance のある 3.2.1 に固定され、上記「判断 2」の理由は解消する見込み | 週次のまとめ PR で取り込み、CI で確かめる |
-| pnpm | 11.25.0 | 12 系は見送り | 次の棚卸し |
-| Node | 24 LTS | Node 26 は 2026-10-28 に LTS 入り | 2027-04 以降の棚卸し（24 のサポート終了は 2028-04-30） |
-| Spring Boot | 4.1.2 | 4.2 は 2026-09 時点でマイルストーン | 4.2.1 が出た後の棚卸し（4.1 の OSS サポート終了は 2027-07-31） |
+| TypeScript | 6.0.3 | 7.x は見送り（上記「判断 1」）。typescript-eslint 8.74.0 の peer も `>=4.8.4 <6.1.0` のまま。TS 7 対応の要望（#13196）は重複として閉じられ、元の #10940 は open | typescript-eslint の peer が 7 を許したとき |
+| @types/node | 24.19.4 | 26 系は見送り（メジャーは Node 本体に合わせる） | Node 26 へ移すとき |
+| @vueuse/core | 14.4.0 | 15 系は見送り。reka-ui 2.12.0 の依存が `^14.1.0` で、v15 対応の PR（reka-ui #3041）はメンテナが保留にした（2026-12-02） | reka-ui の依存が 15 を許したとき |
+| Node | 24 LTS | Node 26 は 2026-10-28 に LTS 入り（24 のサポート終了は 2028-04-30。nodejs/Release の `schedule.json`） | 2027-04 以降の棚卸し |
+| Spring Boot | 4.1.2 | 4.2.0 は 2026-11-19 に GA。4.2.1 は未公開（マイルストーンの期限は 2026-12-17）。パッチの 4.1.3 は週次の PR で取り込む | 4.2.1 が出て、かつ GA から1か月（2026-12-19）を過ぎた後の棚卸し（4.1 の OSS サポート終了は 2027-07。spring.io の projects ページのデータ） |
+| PostgreSQL（compose・本番） | 18 | 19.0 は 2026-11-19 に GA。Neon は同日に対応したが、19 では Data API・一部の拡張が未対応で、メジャーを上げるには新しいプロジェクトへ移す必要がある | GA から1か月を過ぎ、手元と本番の移行の手順を決めたとき |
+| node-domexception（非推奨） | 1.0.0 | `wrangler` → `cloudflare@5.2.0` → `formdata-node` の推移的依存。直接は直せない | wrangler が `cloudflare` 7 系（依存なし）に上げたとき |
+
+### 2026Q4 の棚卸し（2026-12-05）
+
+`chore/deps-review-2026Q4` で点検した。上げるものは、1メジャー1PR で次の順に進める。
+
+1. **契約テストの組み替えと springdoc-openapi 3.2.1**: springdoc 3.2.1 は依存を `swagger-core-jakarta` 2.2.55 から
+   `swagger-core` 3.0.0（Jackson 3）に変えた。swagger-parser 2.1.x が要求する `swagger-core` 2.2.x と同じ座標なので、
+   競合の解決で 3.0.0 に上がり、Jackson 2 の `JavaTimeModule` が消えて contractTest が `NoClassDefFoundError` で落ちる（PR #171）。
+   swagger-parser の Jackson 3 対応（上流の `3.0.0` ブランチ）は未リリース。springdoc を 3.2.0 に留めると、
+   セキュリティ修正を含むパッチを期限なく止めることになるので採らない。contractTest は swagger-parser をやめ、
+   springdoc が持ち込む swagger-core 3 の `Yaml.mapper()`・`Json.mapper()` で `OpenAPI` に読み込み、パス単位の `$ref` だけを自前で解決する。
+   突合するのはパス・メソッド・operationId・レスポンスのステータスの集合と `x-swv-status` だけで、ステータスのキーは `$ref` の外にあるため、
+   深い参照の解決は要らない（現行の契約の 18 オペレーションを読めることを使い捨てのスクリプトで確認済み。実装側の `/v3/api-docs` の読み込みは PR で確かめる）。
+   swagger-parser と `jaxb-api` は依存から外す。契約の構文の検査は `pnpm contract:lint`（Redocly）が担う。
+2. **pnpm 12（12.24.0）**: 12.0.0 の GA は 2026-08-26。pnpm 11 のサポートは 2027-04-30 まで（pnpm の `SECURITY.md`）で、
+   次の棚卸しでは3か月を切るので、今回上げる。12 は `pnpm-workspace.yaml` の未知の設定を、版を固定しているとエラーにする。
+   手元の写しで 12.24.0 の `pnpm install` を実行し、現行の設定がすべて認識され、供給網の検査を通ることを確かめた。
+   lockfile には `packageManagerDependencies` の節が加わる。上記「版の選び方」1 の pnpm を 12 に改める。
+3. **jsdom 31**: 31.0.0 の GA は 2026-11-05。vitest の peer は `jsdom: *`。31 の `engines` が `node: ^24.15.0` を要求するので、
+   ルートの `engines` を `^24.15.0` に上げる。破壊的変更は CSS エンジンの入れ替え・解析の非同期化・canvas のバックエンドの変更で、
+   OCR の単体テストは `getContext` をモックしているので canvas の変更は当たらない。
+4. **neon（Neon CLI）9**: 9.0.0 の GA は 2026-11-06（1か月は 2026-12-06）。破壊的変更は `neon env pull` が書く
+   Functions の変数だけで、このリポジトリは Neon Functions を使わない。
+5. **HiGHS の再測定**: `highs` 1.16.0（#173）は上流の HiGHS 1.16 を取り込み、解の選び方が変わった（#174）。
+   043 の測定で `expectedDamage` の5秒の基準までの余裕は 1.13 秒しかないので、043 と 023 の測定を同じ測定ファイルで取り直し、本書に記録する。
+
+Dependabot の対象外の点検: Java は 25（Corretto 25 は LTS で、サポート終了は 2032-10）で変えない。
+Gradle の最新は 9.9.3 で、10 はナイトリーだけ（wrapper の更新は週次の PR）。SonarQube のイメージは手元だけで、週次の PR で取り込む。
 
 ---
 
