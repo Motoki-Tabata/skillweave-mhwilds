@@ -44,12 +44,12 @@
     "vue-router": "5.5.3"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.1",
-    "@redocly/cli": "2.82.0",
+    "@playwright/test": "1.65.2",
+    "@redocly/cli": "2.87.0",
     "@tailwindcss/vite": "4.3.5",
     "@tsconfig/node24": "24.0.6",
     "@types/node": "catalog:",
-    "@vitejs/plugin-vue": "6.0.11",
+    "@vitejs/plugin-vue": "6.1.1",
     "@vitest/coverage-v8": "catalog:",
     "@vue/eslint-config-prettier": "10.2.0",
     "@vue/eslint-config-typescript": "14.9.0",
@@ -57,17 +57,17 @@
     "@vue/tsconfig": "0.9.1",
     "eslint": "catalog:",
     "eslint-plugin-oxlint": "catalog:",
-    "eslint-plugin-vue": "10.12.1",
+    "eslint-plugin-vue": "10.13.0",
     "jsdom": "31.0.1",
     "openapi-typescript": "7.13.0",
     "oxlint": "catalog:",
     "prettier": "catalog:",
-    "swagger-ui-dist": "5.35.1",
+    "swagger-ui-dist": "5.36.0",
     "tailwindcss": "4.3.5",
     "typescript": "catalog:",
-    "vite": "8.3.8",
+    "vite": "8.4.1",
     "vitest": "catalog:",
     "vue-tsc": "3.3.14",
-    "wrangler": "4.165.0"
+    "wrangler": "4.171.0"
   }
 }
