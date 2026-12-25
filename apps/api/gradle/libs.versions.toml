@@ -6,15 +6,15 @@
 
 [versions]
 # --- プラグイン ---
-spring-boot = "4.1.2"
+spring-boot = "4.1.3"
 spring-dependency-management = "1.1.7"
-spotless = "8.11.0"
+spotless = "8.12.0"
 
 # --- 言語・ツールチェーン ---
 java = "25"
 
 # --- ライブラリ（Spring Boot BOM の管理外、または明示が必要なもの） ---
-springdoc-openapi = "3.2.1"
+springdoc-openapi = "3.3.0"
 testcontainers-postgresql = "2.0.5" # 座標変更に注意: org.testcontainers:testcontainers-postgresql
 
 [libraries]
